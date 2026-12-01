@@ -897,7 +897,7 @@ class AzureDevopsConnector(BaseConnector):
 
             self.save_progress("Connecting to endpoint")
             # make rest call
-            ret_val, response = self._make_rest_call(consts.ITERATIONS, action_result, params=None, headers=None)
+            ret_val, response = self._make_rest_call(consts.ITERATIONS, action_result, api_version=self._api_version, params={}, headers=None)
 
             if phantom.is_fail(ret_val):
                 # the call to the 3rd party device or service failed, action result should contain all the error details
