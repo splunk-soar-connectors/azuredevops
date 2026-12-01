@@ -344,7 +344,7 @@ class AzureDevopsConnector(BaseConnector):
         self._asset_id = self.get_asset_id()
         self._base_url = None
         self._auth_type = None
-        self._tenant_id = None
+        self._entra_tenant_id = None
         self._last_response_size = 0
 
     def encrypt_state(self, encrypt_var):
@@ -553,7 +553,7 @@ class AzureDevopsConnector(BaseConnector):
                 }
             )
 
-        req_url = consts.ENTRA_ID_TOKEN_URL.format(tenant_id=self._tenant_id)
+        req_url = consts.ENTRA_ID_TOKEN_URL.format(tenant_id=self._entra_tenant_id)
         headers = {"Content-Type": consts.FORM_URLENCODED}
 
         ret_val, resp_json = self._make_rest_call(
@@ -885,7 +885,7 @@ class AzureDevopsConnector(BaseConnector):
 
         # Validate configuration for Entra ID authentication
         if self._auth_type == consts.AUTH_TYPE_INTERACTIVE_ENTRA:
-            if not self._tenant_id:
+            if not self._entra_tenant_id:
                 self.save_progress("Tenant ID is required for Entra ID authentication")
                 return action_result.set_status(phantom.APP_ERROR, "Tenant ID is required when using Interactive Auth (Entra ID)")
 
@@ -931,12 +931,12 @@ class AzureDevopsConnector(BaseConnector):
 
         # Generate authorization URL based on auth type
         if self._auth_type == consts.AUTH_TYPE_INTERACTIVE_ENTRA:
-            if not self._tenant_id:
+            if not self._entra_tenant_id:
                 self.save_progress("Tenant ID is required for Entra ID authentication")
                 return action_result.set_status(phantom.APP_ERROR, "Tenant ID is required for Entra ID authentication")
 
             self.save_progress("Using Microsoft Entra ID OAuth authentication")
-            app_authorization_base_url = consts.ENTRA_ID_AUTHORIZATION_URL.format(tenant_id=self._tenant_id)
+            app_authorization_base_url = consts.ENTRA_ID_AUTHORIZATION_URL.format(tenant_id=self._entra_tenant_id)
 
             app_authorization_url = (
                 "{base_url}?client_id={client_id}&state={state}&response_type={response_type}&scope={scope}&redirect_uri={redirect_uri}".format(
@@ -1560,7 +1560,7 @@ class AzureDevopsConnector(BaseConnector):
         self._username = config.get("username", None)
         self._password = config.get("access token", None)
         self._auth_type = config.get("auth_type")
-        self._tenant_id = config.get("tenant_id", None)
+        self._entra_tenant_id = config.get("tenant_id", None)
         self._base_url = consts.PROJECT_BASE_URL.format(organization=self._organization, project=self._project)
         self._user_entitlement_base_url = consts.USER_ENTITLEMENT_URL.format(organization=self._organization)
 
