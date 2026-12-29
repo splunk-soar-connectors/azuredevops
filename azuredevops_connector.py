@@ -1277,7 +1277,7 @@ class AzureDevopsConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        search_filter = param.get("filter", None)
+        search_filter = param.get("filter")
         if search_filter:
             param["$filter"] = search_filter
 
@@ -1491,7 +1491,7 @@ class AzureDevopsConnector(BaseConnector):
             "add_attachment": self._base_url,
         }
 
-        return action_to_url_mapping_dict.get(action_id, None)
+        return action_to_url_mapping_dict.get(action_id)
 
     def _handle_add_attachment(self, param):
         # Implement the handler here
