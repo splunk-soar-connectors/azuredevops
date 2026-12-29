@@ -29,7 +29,12 @@ import phantom.app as phantom
 import phantom.rules as phantom_rules
 import requests
 from bs4 import BeautifulSoup
-from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound, HttpResponseRedirect
+from django.http import (
+    HttpResponse,
+    HttpResponseBadRequest,
+    HttpResponseNotFound,
+    HttpResponseRedirect,
+)
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
@@ -189,8 +194,14 @@ def _handle_login_redirect(request, key, launch_nonce_key=None):
     if launch_nonce_key:
         presented_nonce = request.GET.get("launch_nonce", "")
         stored_nonce = state.get(launch_nonce_key, "")
-        if not presented_nonce or not stored_nonce or not hmac.compare_digest(stored_nonce, presented_nonce):
-            return HttpResponseBadRequest("ERROR: Invalid or expired OAuth launch", content_type=consts.TEXT_PLAIN)
+        if (
+            not presented_nonce
+            or not stored_nonce
+            or not hmac.compare_digest(stored_nonce, presented_nonce)
+        ):
+            return HttpResponseBadRequest(
+                "ERROR: Invalid or expired OAuth launch", content_type=consts.TEXT_PLAIN
+            )
         state.pop(launch_nonce_key, None)
         _save_app_state(state, asset_id, None)
 
@@ -213,11 +224,15 @@ def _handle_login_response(request):
 
     oauth_state = request.GET.get("state")
     if not oauth_state:
-        return HttpResponseBadRequest("ERROR: OAuth state not found in URL", content_type=consts.TEXT_PLAIN)
+        return HttpResponseBadRequest(
+            "ERROR: OAuth state not found in URL", content_type=consts.TEXT_PLAIN
+        )
 
     asset_id, state = _consume_oauth_state(oauth_state)
     if not asset_id:
-        return HttpResponseBadRequest("ERROR: Invalid or expired OAuth state", content_type=consts.TEXT_PLAIN)
+        return HttpResponseBadRequest(
+            "ERROR: Invalid or expired OAuth state", content_type=consts.TEXT_PLAIN
+        )
 
     # Check for error in URL
     error = request.GET.get("error")
@@ -377,7 +392,8 @@ class AzureDevopsConnector(BaseConnector):
 
         return RetVal(
             action_result.set_status(
-                phantom.APP_ERROR, f"Empty response and no information in the header with status code {response.status_code}"
+                phantom.APP_ERROR,
+                f"Empty response and no information in the header with status code {response.status_code}",
             ),
             None,
         )
@@ -420,7 +436,9 @@ class AzureDevopsConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -495,8 +513,12 @@ class AzureDevopsConnector(BaseConnector):
             try:
                 code = self.decrypt_state(app_state.get("code")) or None
             except Exception as e:
-                self.error_print(f"{consts.AZURE_DEVOPS_DECRYPTION_ERROR}: {self._get_error_message_from_exception(e)}")
-                return action_result.set_status(phantom.APP_ERROR, consts.AZURE_DEVOPS_DECRYPTION_ERROR)
+                self.error_print(
+                    f"{consts.AZURE_DEVOPS_DECRYPTION_ERROR}: {self._get_error_message_from_exception(e)}"
+                )
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.AZURE_DEVOPS_DECRYPTION_ERROR
+                )
 
             data.update({"grant_type": consts.JWT_BEARER_TOKEN, "assertion": code})
 
@@ -542,8 +564,12 @@ class AzureDevopsConnector(BaseConnector):
             try:
                 code = self.decrypt_state(app_state.get("code")) or None
             except Exception as e:
-                self.error_print(f"{consts.AZURE_DEVOPS_DECRYPTION_ERROR}: {self._get_error_message_from_exception(e)}")
-                return action_result.set_status(phantom.APP_ERROR, consts.AZURE_DEVOPS_DECRYPTION_ERROR)
+                self.error_print(
+                    f"{consts.AZURE_DEVOPS_DECRYPTION_ERROR}: {self._get_error_message_from_exception(e)}"
+                )
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.AZURE_DEVOPS_DECRYPTION_ERROR
+                )
 
             data.update(
                 {
@@ -717,7 +743,9 @@ class AzureDevopsConnector(BaseConnector):
                 )
             else:
                 if not self._client_id or not self._client_secret:
-                    self.save_progress("Please provide Client ID or Client Secret for Interactive Auth")
+                    self.save_progress(
+                        "Please provide Client ID or Client Secret for Interactive Auth"
+                    )
                     return phantom.APP_ERROR, None
                 r = request_func(
                     url,
@@ -814,7 +842,9 @@ class AzureDevopsConnector(BaseConnector):
         asset_id = self.get_asset_id()
         rest_endpoint = consts.AZURE_DEVOPS_PHANTOM_ASSET_INFO_URL.format(asset_id=asset_id)
         url = f"{consts.AZURE_DEVOPS_PHANTOM_BASE_URL.format(phantom_base_url=self._get_phantom_base_url())}{rest_endpoint}"
-        ret_val, resp_json = self._make_rest_call(endpoint=url, action_result=action_result, verify=False, skip_base_url=True)  # nosemgrep
+        ret_val, resp_json = self._make_rest_call(
+            endpoint=url, action_result=action_result, verify=False, skip_base_url=True
+        )  # nosemgrep
 
         if phantom.is_fail(ret_val):
             return ret_val, None
@@ -839,7 +869,9 @@ class AzureDevopsConnector(BaseConnector):
 
         url = f"{consts.AZURE_DEVOPS_PHANTOM_BASE_URL.format(phantom_base_url=self._get_phantom_base_url())}{consts.AZURE_DEVOPS_PHANTOM_SYS_INFO_URL}"
 
-        ret_val, resp_json = self._make_rest_call(endpoint=url, action_result=action_result, verify=False, skip_base_url=True)  # nosemgrep
+        ret_val, resp_json = self._make_rest_call(
+            endpoint=url, action_result=action_result, verify=False, skip_base_url=True
+        )  # nosemgrep
 
         if phantom.is_fail(ret_val):
             return ret_val, None
@@ -847,7 +879,9 @@ class AzureDevopsConnector(BaseConnector):
         phantom_base_url = resp_json.get("base_url").rstrip("/")
         if not phantom_base_url:
             return (
-                action_result.set_status(phantom.APP_ERROR, consts.AZURE_DEVOPS_BASE_URL_NOT_FOUND_MESSAGE),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.AZURE_DEVOPS_BASE_URL_NOT_FOUND_MESSAGE
+                ),
                 None,
             )
         return phantom.APP_SUCCESS, phantom_base_url
@@ -873,7 +907,9 @@ class AzureDevopsConnector(BaseConnector):
         app_name = app_json["name"]
 
         app_dir_name = _get_dir_name_from_app_name(app_name)
-        url_to_app_rest = "{}/rest/handler/{}_{}/{}".format(phantom_base_url, app_dir_name, app_json["appid"], asset_name)
+        url_to_app_rest = "{}/rest/handler/{}_{}/{}".format(
+            phantom_base_url, app_dir_name, app_json["appid"], asset_name
+        )
         return phantom.APP_SUCCESS, url_to_app_rest
 
     def _handle_test_connectivity(self, param: dict):
@@ -887,7 +923,10 @@ class AzureDevopsConnector(BaseConnector):
         if self._auth_type == consts.AUTH_TYPE_INTERACTIVE_ENTRA:
             if not self._entra_tenant_id:
                 self.save_progress("Tenant ID is required for Entra ID authentication")
-                return action_result.set_status(phantom.APP_ERROR, "Tenant ID is required when using Interactive Auth (Entra ID)")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Tenant ID is required when using Interactive Auth (Entra ID)",
+                )
 
         if self._auth_type == consts.AUTH_TYPE_BASIC:
             # NOTE: test connectivity does _NOT_ take any parameters
@@ -897,7 +936,13 @@ class AzureDevopsConnector(BaseConnector):
 
             self.save_progress("Connecting to endpoint")
             # make rest call
-            ret_val, response = self._make_rest_call(consts.ITERATIONS, action_result, api_version=self._api_version, params={}, headers=None)
+            ret_val, response = self._make_rest_call(
+                consts.ITERATIONS,
+                action_result,
+                api_version=self._api_version,
+                params={},
+                headers=None,
+            )
 
             if phantom.is_fail(ret_val):
                 # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -914,7 +959,11 @@ class AzureDevopsConnector(BaseConnector):
         ret_val, app_rest_url = self._get_app_rest_url(action_result)
 
         if phantom.is_fail(ret_val):
-            self.save_progress(consts.AZURE_DEVOPS_REST_URL_NOT_AVAILABLE_MESSAGE.format(error=action_result.get_status()))
+            self.save_progress(
+                consts.AZURE_DEVOPS_REST_URL_NOT_AVAILABLE_MESSAGE.format(
+                    error=action_result.get_status()
+                )
+            )
             return action_result.set_status(phantom.APP_ERROR)
 
         # create the url that the oauth server should re-direct to after the auth is completed
@@ -933,40 +982,45 @@ class AzureDevopsConnector(BaseConnector):
         if self._auth_type == consts.AUTH_TYPE_INTERACTIVE_ENTRA:
             if not self._entra_tenant_id:
                 self.save_progress("Tenant ID is required for Entra ID authentication")
-                return action_result.set_status(phantom.APP_ERROR, "Tenant ID is required for Entra ID authentication")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Tenant ID is required for Entra ID authentication"
+                )
 
             self.save_progress("Using Microsoft Entra ID OAuth authentication")
-            app_authorization_base_url = consts.ENTRA_ID_AUTHORIZATION_URL.format(tenant_id=self._entra_tenant_id)
+            app_authorization_base_url = consts.ENTRA_ID_AUTHORIZATION_URL.format(
+                tenant_id=self._entra_tenant_id
+            )
 
-            app_authorization_url = (
-                "{base_url}?client_id={client_id}&state={state}&response_type={response_type}&scope={scope}&redirect_uri={redirect_uri}".format(
-                    base_url=app_authorization_base_url,
-                    client_id=self._client_id,
-                    state=oauth_state,
-                    response_type="code",
-                    scope=consts.AZURE_DEVOPS_DEFAULT_SCOPE,
-                    redirect_uri=redirect_uri,
-                )
+            app_authorization_url = "{base_url}?client_id={client_id}&state={state}&response_type={response_type}&scope={scope}&redirect_uri={redirect_uri}".format(
+                base_url=app_authorization_base_url,
+                client_id=self._client_id,
+                state=oauth_state,
+                response_type="code",
+                scope=consts.AZURE_DEVOPS_DEFAULT_SCOPE,
+                redirect_uri=redirect_uri,
             )
         else:
             # Default to legacy Azure DevOps OAuth for backward compatibility
             # Show deprecation warning for legacy OAuth
-            if self._auth_type in [consts.AUTH_TYPE_INTERACTIVE_LEGACY, consts.AUTH_TYPE_INTERACTIVE_OLD]:
+            if self._auth_type in [
+                consts.AUTH_TYPE_INTERACTIVE_LEGACY,
+                consts.AUTH_TYPE_INTERACTIVE_OLD,
+            ]:
                 self.save_progress("WARNING: Using legacy Azure DevOps OAuth (deprecated in 2026)")
-                self.save_progress("Consider migrating to Interactive Auth (Entra ID) for new integrations")
+                self.save_progress(
+                    "Consider migrating to Interactive Auth (Entra ID) for new integrations"
+                )
 
             self.save_progress("Using Azure DevOps OAuth authentication (legacy)")
             app_authorization_base_url = consts.AUTHORIZATION_URL
 
-            app_authorization_url = (
-                "{base_url}?client_id={client_id}&state={state}&response_type={response_type}&scope={scope}&redirect_uri={redirect_uri}".format(
-                    base_url=app_authorization_base_url,
-                    client_id=self._client_id,
-                    state=oauth_state,
-                    response_type="Assertion",
-                    scope=consts.AZURE_DEVOPS_CODE_GENERATION_SCOPE,
-                    redirect_uri=redirect_uri,
-                )
+            app_authorization_url = "{base_url}?client_id={client_id}&state={state}&response_type={response_type}&scope={scope}&redirect_uri={redirect_uri}".format(
+                base_url=app_authorization_base_url,
+                client_id=self._client_id,
+                state=oauth_state,
+                response_type="Assertion",
+                scope=consts.AZURE_DEVOPS_CODE_GENERATION_SCOPE,
+                redirect_uri=redirect_uri,
             )
 
         app_state["app_authorization_url"] = app_authorization_url
@@ -981,7 +1035,9 @@ class AzureDevopsConnector(BaseConnector):
         _save_app_state(app_state, self.get_asset_id(), self)
 
         self.save_progress("==" * 40)
-        self.save_progress("\nPlease connect to the following Url from a different tab to continue the connectivity process...\n")
+        self.save_progress(
+            "\nPlease connect to the following Url from a different tab to continue the connectivity process...\n"
+        )
         self.save_progress(url_to_show)
         self.save_progress("==" * 40)
 
@@ -995,7 +1051,9 @@ class AzureDevopsConnector(BaseConnector):
         completed = self.check_authorization(auth_status_file_path)
 
         if not completed:
-            self.save_progress("The authentication process does not seem to be completed, timing out...")
+            self.save_progress(
+                "The authentication process does not seem to be completed, timing out..."
+            )
             return action_result.set_status(phantom.APP_ERROR)
 
         # Load the state again, since the http request handlers would have saved the result of the app authorization
@@ -1158,7 +1216,9 @@ class AzureDevopsConnector(BaseConnector):
         else:
             endpoint = consts.ITERATIONS
 
-        ret_val, response = self._make_rest_call_helper(endpoint, action_result, method="get", params=params)
+        ret_val, response = self._make_rest_call_helper(
+            endpoint, action_result, method="get", params=params
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1192,7 +1252,11 @@ class AzureDevopsConnector(BaseConnector):
         self.save_progress("Adding comment")
         # make rest call
         ret_val, response = self._make_rest_call_helper(
-            consts.COMMENTS.format(work_item_id), action_result, method="post", data=json.dumps(post_body), params=params
+            consts.COMMENTS.format(work_item_id),
+            action_result,
+            method="post",
+            data=json.dumps(post_body),
+            params=params,
         )
 
         if phantom.is_fail(ret_val):
@@ -1247,7 +1311,10 @@ class AzureDevopsConnector(BaseConnector):
                 break
 
             if continuation_token in seen_continuation_tokens:
-                return action_result.set_status(phantom.APP_ERROR, "Pagination stopped because the server repeated a continuation token")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Pagination stopped because the server repeated a continuation token",
+                )
             if page_count >= consts.AZURE_DEVOPS_MAX_PAGINATION_PAGES:
                 return action_result.set_status(
                     phantom.APP_ERROR,
@@ -1310,7 +1377,9 @@ class AzureDevopsConnector(BaseConnector):
         )
 
         if "Status Code: 404" in action_result.get_message():
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "User with given id not found"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, "User with given id not found"), None
+            )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1342,7 +1411,9 @@ class AzureDevopsConnector(BaseConnector):
                 break
 
         if project_id is None:
-            return action_result.set_status(phantom.APP_ERROR, "No project found with given project name")
+            return action_result.set_status(
+                phantom.APP_ERROR, "No project found with given project name"
+            )
 
         data = {
             "accessLevel": {"accountLicenseType": account_license_type},
@@ -1372,7 +1443,9 @@ class AzureDevopsConnector(BaseConnector):
 
         self.debug_print("User has been added successfully")
 
-        return action_result.set_status(phantom.APP_SUCCESS, "User with given data added successfully")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "User with given data added successfully"
+        )
 
     def _get_error_message_from_exception(self, e):
         """This function is used to get appropriate error message from the exception.
@@ -1437,13 +1510,18 @@ class AzureDevopsConnector(BaseConnector):
         try:
             success, msg, vault_info = phantom_rules.vault_info(vault_id=vault_id)
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Error occurred while fetching the vault information of the specified Vault ID")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Error occurred while fetching the vault information of the specified Vault ID",
+            )
 
         if not vault_info:
             try:
                 error_msg = f"Error occurred while fetching the vault information of the Vault ID: {vault_id}"
             except Exception:
-                error_msg = "Error occurred while fetching the vault information of the specified Vault ID"
+                error_msg = (
+                    "Error occurred while fetching the vault information of the specified Vault ID"
+                )
 
             return action_result.set_status(phantom.APP_ERROR, error_msg)
 
@@ -1451,14 +1529,18 @@ class AzureDevopsConnector(BaseConnector):
         for item in vault_info:
             vault_path = item.get("path")
             if vault_path is None:
-                return action_result.set_status(phantom.APP_ERROR, "Could not find a path associated with the provided Vault ID")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Could not find a path associated with the provided Vault ID"
+                )
             try:
                 # Open the file
                 vault_file = open(vault_path, "rb").read()
                 # Create the files data to send to the console
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"Unable to open vault file: {error_message}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to open vault file: {error_message}"
+                )
 
         headers = self._get_request_headers()
         headers.update(headers)
@@ -1561,23 +1643,35 @@ class AzureDevopsConnector(BaseConnector):
         self._password = config.get("access token", None)
         self._auth_type = config.get("auth_type")
         self._entra_tenant_id = config.get("tenant_id", None)
-        self._base_url = consts.PROJECT_BASE_URL.format(organization=self._organization, project=self._project)
-        self._user_entitlement_base_url = consts.USER_ENTITLEMENT_URL.format(organization=self._organization)
+        self._base_url = consts.PROJECT_BASE_URL.format(
+            organization=self._organization, project=self._project
+        )
+        self._user_entitlement_base_url = consts.USER_ENTITLEMENT_URL.format(
+            organization=self._organization
+        )
 
-        self._access_token = self._state.get(consts.AZURE_DEVOPS_TOKEN_STRING, {}).get(consts.AZURE_DEVOPS_ACCESS_TOKEN_STRING, None)
+        self._access_token = self._state.get(consts.AZURE_DEVOPS_TOKEN_STRING, {}).get(
+            consts.AZURE_DEVOPS_ACCESS_TOKEN_STRING, None
+        )
         if self._state.get(consts.AZURE_DEVOPS_STATE_IS_ENCRYPTED) and self._access_token:
             try:
                 self._access_token = self.decrypt_state(self._access_token)
             except Exception as e:
-                self.error_print(f"{consts.AZURE_DEVOPS_DECRYPTION_ERROR}: {self._get_error_message_from_exception(e)}")
+                self.error_print(
+                    f"{consts.AZURE_DEVOPS_DECRYPTION_ERROR}: {self._get_error_message_from_exception(e)}"
+                )
                 return self.set_status(phantom.APP_ERROR, consts.AZURE_DEVOPS_DECRYPTION_ERROR)
 
-        self._refresh_token = self._state.get(consts.AZURE_DEVOPS_TOKEN_STRING, {}).get(consts.AZURE_DEVOPS_REFRESH_TOKEN_STRING, None)
+        self._refresh_token = self._state.get(consts.AZURE_DEVOPS_TOKEN_STRING, {}).get(
+            consts.AZURE_DEVOPS_REFRESH_TOKEN_STRING, None
+        )
         if self._state.get(consts.AZURE_DEVOPS_STATE_IS_ENCRYPTED) and self._refresh_token:
             try:
                 self._refresh_token = self.decrypt_state(self._refresh_token)
             except Exception as e:
-                self.error_print(f"{consts.AZURE_DEVOPS_DECRYPTION_ERROR}: {self._get_error_message_from_exception(e)}")
+                self.error_print(
+                    f"{consts.AZURE_DEVOPS_DECRYPTION_ERROR}: {self._get_error_message_from_exception(e)}"
+                )
                 return self.set_status(phantom.APP_ERROR, consts.AZURE_DEVOPS_DECRYPTION_ERROR)
 
         return phantom.APP_SUCCESS
@@ -1588,18 +1682,22 @@ class AzureDevopsConnector(BaseConnector):
                 if consts.AZURE_DEVOPS_TOKEN_STRING not in self._state:
                     self._state[consts.AZURE_DEVOPS_TOKEN_STRING] = {}
 
-                self._state[consts.AZURE_DEVOPS_TOKEN_STRING][consts.AZURE_DEVOPS_ACCESS_TOKEN_STRING] = self.encrypt_state(self._access_token)
+                self._state[consts.AZURE_DEVOPS_TOKEN_STRING][
+                    consts.AZURE_DEVOPS_ACCESS_TOKEN_STRING
+                ] = self.encrypt_state(self._access_token)
 
                 # Only encrypt refresh token if it exists (not always present)
                 if self._refresh_token:
-                    self._state[consts.AZURE_DEVOPS_TOKEN_STRING][consts.AZURE_DEVOPS_REFRESH_TOKEN_STRING] = self.encrypt_state(
-                        self._refresh_token
-                    )
+                    self._state[consts.AZURE_DEVOPS_TOKEN_STRING][
+                        consts.AZURE_DEVOPS_REFRESH_TOKEN_STRING
+                    ] = self.encrypt_state(self._refresh_token)
 
                 if self._state.get("code"):
                     self._state["code"] = self.encrypt_state(self._state["code"])
         except Exception as e:
-            self.error_print(f"{consts.AZURE_DEVOPS_ENCRYPTION_ERROR}: {self._get_error_message_from_exception(e)}")
+            self.error_print(
+                f"{consts.AZURE_DEVOPS_ENCRYPTION_ERROR}: {self._get_error_message_from_exception(e)}"
+            )
             return self.set_status(phantom.APP_ERROR, consts.AZURE_DEVOPS_ENCRYPTION_ERROR)
 
         # Save the state, this data is saved across actions and app upgrades
