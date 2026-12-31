@@ -1,7 +1,7 @@
 # Azure DevOps
 
 Publisher: Splunk <br>
-Connector Version: 2.1.4 <br>
+Connector Version: 2.1.5 <br>
 Product Vendor: Microsoft <br>
 Product Name: Azure DevOps <br>
 Minimum Product Version: 7.0.0
