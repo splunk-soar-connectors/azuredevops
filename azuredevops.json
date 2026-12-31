@@ -7,7 +7,7 @@
     "logo": "logo_azuredevops.svg",
     "logo_dark": "logo_azuredevops_dark.svg",
     "product_name": "Azure DevOps",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "product_version_regex": ".*",
     "publisher": "Splunk",
     "license": "Copyright (c) 2022-2026 Splunk Inc.",
@@ -18,7 +18,7 @@
     "utctime_updated": "2026-12-02T21:55:32.786241Z",
     "package_name": "phantom_azuredevops",
     "main_module": "azuredevops_connector.py",
-    "min_phantom_version": "6.0.0",
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.0",
     "fips_compliant": false,
     "rest_handler": "azuredevops_connector._handle_rest_request",
@@ -2535,9 +2535,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }

@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.1.4 <br>
 Product Vendor: Microsoft <br>
 Product Name: Azure DevOps <br>
-Minimum Product Version: 6.0.0
+Minimum Product Version: 7.0.0
 
 This app integrates with Azure DevOps to perform investigative and generic actions
 
