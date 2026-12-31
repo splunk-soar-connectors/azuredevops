@@ -1370,7 +1370,7 @@ class AzureDevopsConnector(BaseConnector):
 
         user_id = _quote_path_segment(param["user_id"])
 
-        ret_val, resp = self._make_rest_call_helper(
+        ret_val, _resp = self._make_rest_call_helper(
             f"{consts.USER_ENTITLEMENTS}/{user_id}",
             action_result,
             method="delete",
@@ -1508,7 +1508,7 @@ class AzureDevopsConnector(BaseConnector):
         filename = param["filename"]
 
         try:
-            success, msg, vault_info = phantom_rules.vault_info(vault_id=vault_id)
+            _success, _msg, vault_info = phantom_rules.vault_info(vault_id=vault_id)
         except Exception:
             return action_result.set_status(
                 phantom.APP_ERROR,
