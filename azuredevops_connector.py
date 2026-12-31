@@ -1206,10 +1206,7 @@ class AzureDevopsConnector(BaseConnector):
         team = param.get("team")
         time_frame = param.get("timeframe")
 
-        if time_frame:
-            params = {"$timeframe": time_frame}
-        else:
-            params = {}
+        params = {"$timeframe": time_frame} if time_frame else {}
 
         if team:
             endpoint = consts.ITERATIONS_TEAM.format(team=_quote_path_segment(team))
